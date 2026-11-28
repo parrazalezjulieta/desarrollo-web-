@@ -24,6 +24,8 @@ public class MateriaEntity {
     }
 
     public Long getId() { return id; }
+    public String getClave() { return clave; }
     public String getNombre() { return nombre; }
+    public int getCreditos() { return creditos; }
     public int getCupo() { return cupo; }
 }

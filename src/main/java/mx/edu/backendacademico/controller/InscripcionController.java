@@ -1,6 +1,5 @@
 package mx.edu.backendacademico.controller;
 
-import java.net.URI;
 import java.util.Map;
 import mx.edu.backendacademico.dto.InscripcionResponse;
 import mx.edu.backendacademico.dto.PaginaResponse;
