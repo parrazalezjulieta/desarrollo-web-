@@ -47,9 +47,16 @@ paths:
         '403': {$ref: '#/components/responses/Prohibido'}
     post:
       summary: Crea un alumno
-      description: Requiere DOCENTE o ADMIN y un token CSRF de la misma sesión.
+      description: >-
+        Requiere DOCENTE o ADMIN y un token CSRF de la misma sesión. Idempotency-Key
+        es opcional; al repetirla con otro contenido responde 409.
       parameters:
         - {$ref: '#/components/parameters/Csrf'}
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Clave persistente para repetir de forma segura una creación.
+          schema: {type: string, minLength: 1, maxLength: 255}
       requestBody:
         required: true
         content:

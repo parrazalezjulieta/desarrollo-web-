@@ -10,9 +10,11 @@ import mx.edu.backendacademico.dto.AlumnoMapper;
 import mx.edu.backendacademico.dto.AlumnoResponse;
 import mx.edu.backendacademico.dto.CrearAlumnoRequest;
 import mx.edu.backendacademico.service.AlumnoService;
+import mx.edu.backendacademico.service.IdempotenciaAlumnoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -24,7 +26,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/alumnos")
 public class AlumnoController {
     private final AlumnoService service;
-    public AlumnoController(AlumnoService service) { this.service = service; }
+    private final IdempotenciaAlumnoService idempotenciaService;
+    public AlumnoController(AlumnoService service, IdempotenciaAlumnoService idempotenciaService) {
+        this.service = service;
+        this.idempotenciaService = idempotenciaService;
+    }
 
     // GET consulta sin solicitar cambios de estado de negocio.
     @GetMapping
@@ -36,7 +42,15 @@ public class AlumnoController {
 
     // El servicio asigna identidad; ResponseEntity publica 201 y Location.
     @PostMapping
-    public ResponseEntity<AlumnoResponse> crear(@RequestBody @Valid CrearAlumnoRequest request) {
+    public ResponseEntity<AlumnoResponse> crear(
+            @RequestHeader(name = "Idempotency-Key", required = false) String clave,
+            @RequestBody @Valid CrearAlumnoRequest request) {
+        if (clave != null) {
+            var resultado = idempotenciaService.crear(clave, request);
+            return ResponseEntity.status(resultado.status())
+                    .location(URI.create(resultado.location()))
+                    .body(resultado.body());
+        }
         var creado = service.crear(request.matricula(), request.nombre(), request.correo());
         return ResponseEntity.created(URI.create("/api/v1/alumnos/" + creado.id())).body(AlumnoMapper.toResponse(creado));
     }
